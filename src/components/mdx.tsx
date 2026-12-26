@@ -1,5 +1,6 @@
 import { LightboxImage } from "@/components/LightboxImage";
 import { CaseStudyTable } from "./CaseStudyTable";
+import { MergeRequestList } from "./MergeRequestList";
 import { MDXRemote, MDXRemoteProps } from "next-mdx-remote/rsc";
 import React, { ReactNode } from "react";
 import { slugify as transliterate } from "transliteration";
@@ -185,6 +186,7 @@ const components = {
   hr: createHR as any,
   Heading,
   CaseStudyTable,
+  MergeRequestList,
   Text,
   CodeBlock,
   InlineCode,
@@ -207,5 +209,14 @@ type CustomMDXProps = MDXRemoteProps & {
 };
 
 export function CustomMDX(props: CustomMDXProps) {
-  return <MDXRemote {...props} components={{ ...components, ...(props.components || {}) }} />;
+  // next-mdx-remote v6 strips JS expressions by default (blockJS), which removes
+  // array/object props like CaseStudyTable's columns/rows. MDX here is repo-authored,
+  // so allow expressions; blockDangerousJS (eval, Function, etc.) stays on.
+  return (
+    <MDXRemote
+      {...props}
+      options={{ ...props.options, blockJS: false }}
+      components={{ ...components, ...(props.components || {}) }}
+    />
+  );
 }

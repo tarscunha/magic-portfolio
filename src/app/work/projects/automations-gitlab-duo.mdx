@@ -1,0 +1,146 @@
+---
+title: "Designing Automations for GitLab Duo Agent Platform"
+publishedAt: "2026-12-26"
+summary: "Automations tell GitLab Duo flows when to run and what to do. I redesigned the page where people find and manage them, moved every edit into one modal, and replaced the full-page form. I also reversed my own per-event instructions design after feedback showed a second Instructions box per event read as two competing inputs. The work shipped in at least seven merged merge requests while scheduled automations entered beta."
+images:
+  - "/images/projects/automations/cover.png"
+  - "/images/projects/automations/page-before-after.png"
+  - "/images/projects/automations/modal-before-after.png"
+  - "/images/projects/automations/instructions-evolution.png"
+---
+
+# UX Case Study: Automations for GitLab Duo Agent Platform
+
+**Project:** Redesigning how people find, create, and edit the automations that run GitLab Duo flows.
+
+**My Role:** Product Designer. I designed the Automations page, the edit modal, and the instructions model, and I shipped most of the front-end changes as merge requests.
+
+---
+
+## 1. Executive Summary
+
+**The Problem:** Automations decide when a Duo flow runs and what it does. When scheduled automations arrived, the page that listed event-based "triggers" became the home for both kinds. People who opened it could not find their triggers, and editing one meant leaving the list for a separate full-page form.
+
+**The Solution:** I kept the split between Scheduled and Event, and made it legible with a labeled toggle and an empty state that says where triggers went. I moved every create and edit action into one modal, then simplified the modal's instructions model to a single field after feedback.
+
+**The Impact:** Scheduled automations launched in beta with the redesigned page, which [GitLab's launch post](https://about.gitlab.com/blog/gitlab-scheduled-automations/) describes as "previously labeled Triggers". I shipped **7 merged merge requests** on the surface, and the instructions model went from **one box per event** to **one field**. {/* TODO: add adoption numbers once GitLab can share them. */}
+
+---
+
+## 2. The Opportunity: Two kinds of automation, one page
+
+Triggers were the original way to run a flow when something happened, like a mention or an assignment. Scheduled automations added a second way. The page had to hold both without losing the people who already knew triggers.
+
+Three things made this hard:
+
+- **People thought their work was gone.** With an icon-only toggle, the default Scheduled view was empty for anyone who had only triggers.
+- **Editing had two homes.** The list lived on one page, and the edit form lived on another.
+- **Instructions were ambiguous.** An automation could carry different instructions for each event, and people could not tell which box ran when.
+
+---
+
+## 3. The Solution: Legible structure, one place to edit
+
+### Decision 1: Keep the split, make it legible
+
+I explored two ways to merge the lists: tabs with counts, and one mixed list. I prototyped both in a draft merge request that I did not intend to merge. Each had a cost. Tabs hid the other kind behind a click. A mixed list made different rows answer different questions.
+
+#### Two options I explored
+
+<LightboxImage src="/images/projects/automations/explored-options.png" alt="Two prototype layouts for the Automations page. Option A uses tabs with counts for Scheduled and Event-based. Option B shows one mixed list with scheduled and event-based automations together." aspectRatio="16 / 9" />
+
+I kept the existing structure and fixed what made it hard to read: a labeled Scheduled and Event toggle, and an empty state that points to where triggers went.
+
+#### Before and after: the Scheduled view
+
+<LightboxImage src="/images/projects/automations/page-before-after.png" alt="Before: the empty Scheduled view with an icon-only toggle and the text No scheduled automations. After: a labeled toggle, an explanation of scheduled automations, a New automation button, and a note that triggers are now called event-based automations." aspectRatio="16 / 9" />
+
+The prototype screenshots show a direction I proposed. {/* What shipped from it is TODO: confirm before publishing. */}
+
+### Decision 2: One modal for every edit
+
+Editing an automation used to take people to a full-page form. I prototyped a modal to replace it, then built the modal, added a trigger that opens it from the list, and moved every create and edit into it.
+
+#### Before and after: editing an automation
+
+<LightboxImage src="/images/projects/automations/modal-before-after.png" alt="Before: the Edit automation full-page form with Description, Target, and Conditions sections. After: a single Edit automation modal with Name, Instructions, and a Runs when list." aspectRatio="16 / 9" />
+
+### Decision 3: Then I took part of it back
+
+My first modal let each event carry its own instructions. I shipped that, then added a checkbox to turn it off. Feedback on the group-level flow was clear: a second Instructions box per event "read as two competing inputs". I replaced both with one Instructions field, and added help text for the case where saving replaces instructions that differed per event.
+
+#### Three versions of the instructions model
+
+<LightboxImage src="/images/projects/automations/instructions-evolution.png" alt="Three versions of the Edit automation modal. First, default instructions plus separate instructions for each event. Second, a checkbox to use different instructions for some events. Third, one Instructions field for the whole automation." aspectRatio="16 / 9" />
+
+The same change applied to enabling a flow for a whole group.
+
+#### Enabling a flow for all projects in a group
+
+<LightboxImage src="/images/projects/automations/group-enable-before-after.png" alt="Before: the group enable modal shows an Instructions field inside each condition. After: one Instructions field sits above the conditions list." aspectRatio="16 / 9" />
+
+### Critical Design Decisions
+
+<CaseStudyTable
+  columns={["Decision", "Why", "Trade-off"]}
+  rows={[
+    { "Decision": <><b>Keep the Scheduled and Event split</b></>, "Why": <>Existing users already knew triggers. A label fixed the confusion without moving their work.</>, "Trade-off": <>Two views to maintain instead of one list.</> },
+    { "Decision": <><b>One modal for create and edit</b></>, "Why": <>People stay in the list, and there is one place to learn.</>, "Trade-off": <>The modal has to stay small as options grow.</> },
+    { "Decision": <><b>One Instructions field</b></>, "Why": <>One input per intent. Per-event boxes read as competing inputs.</>, "Trade-off": <>People lose per-event instructions, and saving can replace existing ones.</> },
+    { "Decision": <><b>Hold promotion until general availability</b></>, "Why": <>Growth prompts compete with a beta surface people are still learning.</>, "Trade-off": <>Slower awareness of scheduled automations.</> }
+  ]}
+/>
+
+---
+
+## 4. Impact, Metrics, & Future Strategy
+
+{/* TODO: re-add Quantitative Metrics with more impactful metrics once Automations reaches GA.
+
+### Quantitative Metrics
+
+<CaseStudyTable
+  columns={["Metric", "Result", "Source"]}
+  rows={[
+    { "Metric": <>Merged merge requests on Automations</>, "Result": <><b>7</b> since November 2026</>, "Source": <>GitLab merge requests</> },
+    { "Metric": <>Places to edit an automation</>, "Result": <><b>2 to 1</b> (full-page form to modal)</>, "Source": <>Product behavior</> },
+    { "Metric": <>Instructions inputs per automation</>, "Result": <><b>One per event to one</b></>, "Source": <>Product behavior</> },
+    // TODO: uncomment once GitLab approves sharing adoption data.
+    // { "Metric": <>Adoption, scheduled automations created, run success</>, "Result": <>TODO: add if GitLab approves sharing</>, "Source": <>TODO</> },
+  ]}
+/>
+*/}
+
+### Key Insights & Next Steps
+
+- **One input per intent.** If two fields can both be right, people will ask which one wins. I removed one.
+- **Change legibility before structure.** A label and an empty state fixed what a rebuild would have risked.
+- **Reuse before inventing.** The modal, the empty state, and the toggle all use existing GitLab patterns.
+- **Reversing is part of the work.** Feedback on per-event instructions came after I shipped them, and I replaced them.
+- **Next:** read run volume, success rate, and failure reasons alongside the list, as the launch post describes, and revisit promotion at general availability.
+
+### Merge requests
+
+Merged, in order:
+
+<MergeRequestList items={[
+  { id: 269322, status: "merged", title: "Keep per-event instructions when editing from a flow page" },
+  { id: 269366, status: "merged", title: "Add a trigger opening the automation modal" },
+  { id: 269368, status: "merged", title: "Set different instructions per automation trigger" },
+  { id: 276575, status: "merged", title: "Show one Instructions field in the automation modal" },
+  { id: 274065, status: "merged", title: "Show a visible page title on Automations" },
+  { id: 276636, status: "merged", title: "Use one Instructions field for every automation" },
+  { id: 278133, status: "merged", title: "Say when saving replaces different instructions per event" },
+]} />
+
+Prototypes (drafts, not intended to merge):
+
+<MergeRequestList items={[
+  { id: 266806, status: "draft", title: "Run now for scheduled automations" },
+  { id: 267601, status: "closed", title: "The automation modal replacing the full-page form" },
+  { id: 271830, status: "closed", title: "Automations toggle labels, empty state and rename help" },
+  { id: 273431, status: "closed", title: "Promoting scheduled automations on the Scheduled option" },
+  { id: 273745, status: "draft", title: "Exploring run data on the Automations page" },
+]} />
+
+Read more: [launch post](https://about.gitlab.com/blog/gitlab-scheduled-automations/) and [Automations documentation](https://docs.gitlab.com/user/duo_agent_platform/automations/).
